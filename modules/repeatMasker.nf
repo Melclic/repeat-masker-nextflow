@@ -2,7 +2,7 @@
 nextflow.enable.dsl=2
 
 process getLineage {
-  container = 'veupathdb/repeatmasker:1.4.0'
+  container 'melclic/repeatmasker:latest'
   input:
     val taxonId
 
@@ -12,7 +12,7 @@ process getLineage {
   script:
     """
     famdb.py lineage -ad ${taxonId} > lineage.txt
-    getLineage.pl --inputFile lineage.txt --outFile lowest_id.txt
+    /work/getLineage.pl --inputFile lineage.txt --outFile lowest_id.txt
     if [ ! -s "lowest_id.txt" ]; then
       export lowestLineageId=$taxonId
     else
@@ -22,7 +22,7 @@ process getLineage {
 }
 
 process runEDirect {
-  container = 'veupathdb/edirect:1.0.0'
+  container 'veupathdb/edirect:1.0.0'
   input:
     val lowestLineageId
 
@@ -39,7 +39,7 @@ process runEDirect {
 }
 
 process findBestTaxonId {
-  container = 'veupathdb/repeatmasker:1.4.0'
+  container 'melclic/repeatmasker:latest'
   input:
     path taxonIds
 
@@ -64,7 +64,7 @@ process findBestTaxonId {
 }
 
 process runRepeatMasker {
-  container = 'veupathdb/repeatmasker:1.4.0'
+  container 'melclic/repeatmasker:latest'
   input:
     path subsetFasta
     val bestTaxon
@@ -79,7 +79,7 @@ process runRepeatMasker {
 }
 
 process cleanSequences {
- container = 'veupathdb/repeatmasker:1.4.0'
+  container 'melclic/repeatmasker:latest'
   input:
     path maskedFasta
     val trimDangling
@@ -119,8 +119,9 @@ workflow repeatMasker {
     seqs = Channel.fromPath(params.inputFilePath).flatMap { fraction = it.countFasta() / params.subsetFractionDenominator
                                                             it.splitFasta(by: fraction.toInteger(), file: true);
 							  }
-    lowestTaxonId = getLineage(params.taxonId)							  
-    taxonId = runEDirect(lowestTaxonId)
+    //lowestTaxonId = getLineage(params.taxonId)							  
+    //taxonId = runEDirect(lowestTaxonId)
+    taxonId = runEDirect(params.taxonId)
     bestTaxon = findBestTaxonId(taxonId)
     masked = runRepeatMasker(seqs, bestTaxon)
 

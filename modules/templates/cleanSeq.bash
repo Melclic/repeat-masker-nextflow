@@ -4,7 +4,7 @@ set -euo pipefail
 
 if [ "$trimDangling" = true ]; then
 
-    seqCleaner.pl \
+    /work/seqCleaner.pl \
         -seqFile $maskedFasta \
         -errorFile error.err \
         -trimDangling $params.trimDangling \
@@ -13,7 +13,7 @@ if [ "$trimDangling" = true ]; then
    
 else
 
-    seqCleaner.pl \
+    /work/seqCleaner.pl \
         -seqFile $maskedFasta \
         -errorFile error.err \
         -dangleMax $params.dangleMax \

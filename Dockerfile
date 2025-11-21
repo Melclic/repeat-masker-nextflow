@@ -1,6 +1,4 @@
-FROM ubuntu:22.04
-
-MAINTAINER rdemko2332@gmail.com
+FROM ubuntu:resolute
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TERM=xterm
@@ -10,7 +8,7 @@ RUN apt-get -qq update --fix-missing
 RUN apt-get -qq install -y \
   cpanminus \
   bioperl \
-  bioperl-run \
+  #bioperl-run \
   wget \
   gcc \
   g++ \
@@ -28,7 +26,9 @@ RUN apt-get -qq install -y \
   vim nano \
   procps strace \
   libpam-systemd- \
-  python3-setuptools
+  python3-setuptools \
+  python3-numpy \
+  python3-six 
 
 WORKDIR /opt
 
@@ -53,6 +53,23 @@ RUN cd /opt \
 COPY ./bin/configure /opt/RepeatMasker/configure
 COPY ./bin/RepeatMaskerConfig.pm /opt/RepeatMasker/RepeatMaskerConfig.pm
 
+RUN wget https://github.com/Dfam-consortium/FamDB/archive/refs/tags/2.0.5.tar.gz \ 
+    && tar -x -f 2.0.5.tar.gz \
+    && cd FamDB-2.0.5 \
+    && cd .. \
+    && rm 2.0.5.tar.gz \
+    && ln -s /opt/FamDB-2.0.5 /opt/RepeatMasker/Libraries/famdb
+
+WORKDIR /usr/local/RepeatMasker/Libraries/famdb
+RUN wget https://www.dfam.org/releases/Dfam_3.9/families/FamDB/dfam39_full.7.h5.gz \
+	&&  gunzip dfam39_full.7.h5.gz     #  && rm -f  dfam39_full.7.h5.gz 
+
 ENV PATH=/opt/:/opt/RepeatMasker/:/usr/bin/:$PATH
 
 WORKDIR /work
+
+COPY ./bin/getLineage.pl .
+COPY ./bin/restoreFastaDefline.pl .
+COPY ./bin/seqCleaner.pl .
+COPY ./bin/updateDefline.pl .
+COPY ./bin/updateGff.pl .

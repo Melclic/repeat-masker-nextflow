@@ -57,3 +57,8 @@ flowchart TD
           After the reverse pass...
           AAAAAAAAANNNNNNNNNNNNAAAAAAAAAAAAAAANNNNNNAAAAAAAAA
                9        12           15          6      9
+
+
+### TODO
+
+Need to download the https://www.dfam.org/releases/current/families/FamDB/ and specify it tio the lineage process

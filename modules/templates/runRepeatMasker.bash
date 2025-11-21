@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-updateDefline.pl \
+/work/updateDefline.pl \
         --inFasta $subsetFasta \
         --mappingFile mapping.tsv \
         --newFasta updatedFasta.fa \
@@ -16,7 +16,7 @@ if [ ! -f updatedFasta.fa.masked ]; then
     mv $subsetFasta ${subsetFasta}.masked
     touch ${subsetFasta}.out.gff
 else
-    restoreFastaDefline.pl \
+    /work/restoreFastaDefline.pl \
 	--inFasta updatedFasta.fa.masked \
 	--mappingFile mapping.tsv \
 	--restoredFasta ${subsetFasta}.masked
